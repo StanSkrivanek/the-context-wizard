@@ -1,35 +1,35 @@
 <!-- src/lib/wizard/Wizard.svelte -->
 <script lang="ts" generics="T extends Record<string, unknown>">
-	import { createWizardContext } from './wizard-context.svelte'
-	import type { WizardStep } from './types'
-	import type { Snippet } from 'svelte'
+	import type { Snippet } from 'svelte';
+	import type { WizardStep } from './types';
+	import { createWizardContext } from './wizard-context.svelte';
 
 	interface Props {
 		/** Step definitions */
-		steps: WizardStep[]
+		steps: WizardStep[];
 
 		/** Initial form data */
-		initialData: T
+		initialData: T;
 
 		/** Called when wizard completes */
-		onComplete?: (data: T) => void | Promise<void>
+		onComplete?: (data: T) => void | Promise<void>;
 
 		/** Allow jumping ahead to unvisited steps */
-		allowSkipAhead?: boolean
+		allowSkipAhead?: boolean;
 
 		/** Child content (step components) */
-		children: Snippet
+		children: Snippet;
 	}
 
-	let { steps, initialData, onComplete, allowSkipAhead = false, children }: Props = $props()
+	const props: Props = $props();
 
 	// Create the wizard context
 	const wizard = createWizardContext({
-		steps,
-		initialData,
-		onComplete,
-		allowSkipAhead
-	})
+		steps: props.steps,
+		initialData: props.initialData,
+		onComplete: props.onComplete,
+		allowSkipAhead: props.allowSkipAhead ?? false
+	});
 </script>
 
 <div class="wizard">
@@ -51,7 +51,7 @@
 				{@const isActive = index === wizard.currentStepIndex}
 				{@const isCompleted = wizard.completedSteps.has(index)}
 				{@const isVisited = wizard.visitedSteps.has(index)}
-				{@const isClickable = isVisited || allowSkipAhead}
+				{@const isClickable = isVisited || (props.allowSkipAhead ?? false)}
 
 				<li class="step-item">
 					<button
@@ -100,7 +100,7 @@
 		</header>
 
 		<div class="step-body">
-			{@render children()}
+			{@render props.children()}
 		</div>
 	</div>
 

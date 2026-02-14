@@ -1,0 +1,10 @@
+@font-face {
+	font-family: 'regular';
+	src: url('/fonts/Gilroy-Regular.ttf') format('truetype');
+	/* font-weight: 400; */
+}
+
+html,
+body {
+	font-family: regular;
+}

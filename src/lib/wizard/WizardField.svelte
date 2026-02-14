@@ -1,53 +1,53 @@
 <!-- src/lib/wizard/WizardField.svelte -->
 <script lang="ts">
-	import { getWizardContext } from './wizard-context.svelte'
-	import type { Snippet } from 'svelte'
+	import type { Snippet } from 'svelte';
+	import { getWizardContext } from './wizard-context.svelte';
 
 	interface Props {
 		/** Field name (must match a key in wizard data) */
-		name: string
+		name: string;
 
 		/** Display label */
-		label: string
+		label: string;
 
 		/** Whether field is required */
-		required?: boolean
+		required?: boolean;
 
 		/** Help text shown below the input */
-		hint?: string
+		hint?: string;
 
 		/** Child content (the input element) */
-		children: Snippet
+		children: Snippet;
 	}
 
-	let { name, label, required = false, hint, children }: Props = $props()
+	const props: Props = $props();
 
-	const wizard = getWizardContext()
+	const wizard = getWizardContext();
 
 	// Check if this field has an error
-	const error = $derived(wizard.errors[name])
-	const hasError = $derived(!!error)
+	const error = $derived(wizard.errors[props.name]);
+	const hasError = $derived(!!error);
 
 	// Generate IDs for accessibility
-	const inputId = `wizard-field-${name}`
-	const errorId = `wizard-error-${name}`
-	const hintId = `wizard-hint-${name}`
+	const inputId = $derived(`wizard-field-${props.name}`);
+	const errorId = $derived(`wizard-error-${props.name}`);
+	const hintId = $derived(`wizard-hint-${props.name}`);
 </script>
 
 <div class="wizard-field" class:has-error={hasError}>
 	<label for={inputId} class="field-label">
-		{label}
-		{#if required}
+		{props.label}
+		{#if props.required}
 			<span class="required-mark" aria-hidden="true">*</span>
 		{/if}
 	</label>
 
 	<div class="field-input">
-		{@render children()}
+		{@render props.children()}
 	</div>
 
-	{#if hint && !hasError}
-		<p id={hintId} class="field-hint">{hint}</p>
+	{#if props.hint && !hasError}
+		<p id={hintId} class="field-hint">{props.hint}</p>
 	{/if}
 
 	{#if hasError}

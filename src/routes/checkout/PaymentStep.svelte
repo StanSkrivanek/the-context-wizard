@@ -1,10 +1,10 @@
 <!-- src/routes/checkout/PaymentStep.svelte -->
 <script lang="ts">
-	import { getWizardContext } from '$lib/wizard/wizard-context.svelte'
-	import WizardField from '$lib/wizard/WizardField.svelte'
-	import type { CheckoutData } from './wizard-config'
+	import { getWizardContext } from '$lib/wizard/wizard-context.svelte';
+	import WizardField from '$lib/wizard/WizardField.svelte';
+	import type { CheckoutData } from './wizard-config';
 
-	const wizard = getWizardContext<CheckoutData>()
+	const wizard = getWizardContext<CheckoutData>();
 
 	/**
 	 * Formats a card number with spaces every 4 digits.
@@ -12,25 +12,25 @@
 	 */
 	function formatCardNumber(value: string): string {
 		// Remove all non-digit characters
-		const digits = value.replace(/\D/g, '')
+		const digits = value.replace(/\D/g, '');
 
 		// Add space every 4 digits
-		const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ')
+		const formatted = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
 
 		// Limit to 19 characters (16 digits + 3 spaces)
-		return formatted.slice(0, 19)
+		return formatted.slice(0, 19);
 	}
 
 	/**
 	 * Handles card number input with formatting.
 	 */
 	function handleCardNumberInput(e: Event): void {
-		const input = e.currentTarget as HTMLInputElement
-		const formatted = formatCardNumber(input.value)
-		wizard.setField('cardNumber', formatted)
+		const input = e.currentTarget as HTMLInputElement;
+		const formatted = formatCardNumber(input.value);
+		wizard.setField('cardNumber', formatted);
 
 		// Update the input value to show formatted version
-		input.value = formatted
+		input.value = formatted;
 	}
 
 	/**
@@ -38,55 +38,55 @@
 	 */
 	function formatExpiry(value: string): string {
 		// Remove all non-digit characters
-		const digits = value.replace(/\D/g, '')
+		const digits = value.replace(/\D/g, '');
 
 		// Add slash after 2 digits
 		if (digits.length >= 2) {
-			return digits.slice(0, 2) + '/' + digits.slice(2, 4)
+			return digits.slice(0, 2) + '/' + digits.slice(2, 4);
 		}
 
-		return digits
+		return digits;
 	}
 
 	/**
 	 * Handles expiry date input with formatting.
 	 */
 	function handleExpiryInput(e: Event): void {
-		const input = e.currentTarget as HTMLInputElement
-		const formatted = formatExpiry(input.value)
-		wizard.setField('expiry', formatted)
+		const input = e.currentTarget as HTMLInputElement;
+		const formatted = formatExpiry(input.value);
+		wizard.setField('expiry', formatted);
 
 		// Update the input value to show formatted version
-		input.value = formatted
+		input.value = formatted;
 	}
 
 	/**
 	 * Restricts CVV input to digits only.
 	 */
 	function handleCvvInput(e: Event): void {
-		const input = e.currentTarget as HTMLInputElement
+		const input = e.currentTarget as HTMLInputElement;
 		// Remove non-digits and limit to 4 characters
-		const digits = input.value.replace(/\D/g, '').slice(0, 4)
-		wizard.setField('cvv', digits)
-		input.value = digits
+		const digits = input.value.replace(/\D/g, '').slice(0, 4);
+		wizard.setField('cvv', digits);
+		input.value = digits;
 	}
 
 	/**
 	 * Detects card type based on card number prefix.
 	 */
 	function getCardType(cardNumber: string): string {
-		const digits = cardNumber.replace(/\s/g, '')
+		const digits = cardNumber.replace(/\s/g, '');
 
-		if (/^4/.test(digits)) return 'Visa'
-		if (/^5[1-5]/.test(digits)) return 'Mastercard'
-		if (/^3[47]/.test(digits)) return 'American Express'
-		if (/^6(?:011|5)/.test(digits)) return 'Discover'
+		if (/^4/.test(digits)) return 'Visa';
+		if (/^5[1-5]/.test(digits)) return 'Mastercard';
+		if (/^3[47]/.test(digits)) return 'American Express';
+		if (/^6(?:011|5)/.test(digits)) return 'Discover';
 
-		return ''
+		return '';
 	}
 
 	// Derive card type from current card number
-	const cardType = $derived(getCardType(wizard.data.cardNumber))
+	const cardType = $derived(getCardType(wizard.data.cardNumber));
 </script>
 
 <div class="step-form">
