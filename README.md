@@ -104,6 +104,7 @@ sv-wizard/
 - **[SvelteKit 2](https://kit.svelte.dev/)** - Full-stack framework
 - **[TypeScript](https://www.typescriptlang.org/)** - Type safety throughout
 - **[@libsql/client](https://github.com/libsql/libsql-client-ts)** - SQLite database client
+- **[Valibot](https://valibot.dev/)** - Schema validation library (~1KB)
 - **[Lucide Svelte](https://lucide.dev/)** - Icon components
 - **[ESLint](https://eslint.org/)** + **[Prettier](https://prettier.io/)** - Code quality tools
 
@@ -148,6 +149,24 @@ The wizard component uses TypeScript generics for full type safety:
 
 ```svelte
 <Wizard<CheckoutData> {steps} {initialData} onComplete={handleComplete}>
+```
+
+### Schema Validation with Valibot
+
+Server-side validation uses Valibot for type-safe schema validation:
+
+```typescript
+const OrderPayloadSchema = v.object({
+  email: v.pipe(v.string(), v.email()),
+  zipCode: v.pipe(v.string(), v.regex(/^\d{5}(-\d{4})?$/)),
+  cardNumber: v.pipe(
+    v.string(),
+    v.transform((val) => val.replace(/\s/g, '')),
+    v.regex(/^\d{13,19}$/)
+  )
+});
+
+const result = v.safeParse(OrderPayloadSchema, payload);
 ```
 
 ## Database

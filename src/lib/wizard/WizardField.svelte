@@ -86,6 +86,7 @@
 		border: 1px solid var(--color-border, #e2e8f0);
 		border-radius: 8px;
 		background-color: white;
+		box-sizing: border-box;
 		transition:
 			border-color 0.2s,
 			box-shadow 0.2s;

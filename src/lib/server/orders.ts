@@ -2,6 +2,7 @@ import { createClient } from '@libsql/client';
 import { randomUUID } from 'crypto';
 import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
+import * as v from 'valibot';
 
 export type StoredOrder = {
 	id: string;
@@ -62,106 +63,80 @@ await db.execute(`
 	);
 `);
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const zipRegex = /^\d{5}(-\d{4})?$/;
-const cardRegex = /^\d{13,19}$/;
-const expiryRegex = /^(0[1-9]|1[0-2])\/\d{2}$/;
-const cvvRegex = /^\d{3,4}$/;
-
-const normalizeString = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
-
-const normalizeBoolean = (value: unknown): boolean => value === true;
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-	!!value && typeof value === 'object';
-
-type ValidationRule = {
-	field: string;
-	value: string;
-	required?: boolean;
-	regex?: RegExp;
-	requiredMessage?: string;
-	invalidMessage?: string;
-};
-
-const validateFields = (rules: ValidationRule[]): Record<string, string> => {
-	const errors: Record<string, string> = {};
-
-	for (const rule of rules) {
-		const {
-			field,
-			value,
-			required = true,
-			regex,
-			requiredMessage = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`,
-			invalidMessage = `${field.charAt(0).toUpperCase() + field.slice(1)} is invalid.`
-		} = rule;
-
-		if (required && !value) {
-			errors[field] = requiredMessage;
-		} else if (value && regex && !regex.test(value)) {
-			errors[field] = invalidMessage;
-		}
-	}
-
-	return errors;
-};
+// Valibot schema for order validation
+const OrderPayloadSchema = v.object({
+	email: v.pipe(
+		v.string('Email is required.'),
+		v.nonEmpty('Email is required.'),
+		v.email('Email is invalid.')
+	),
+	firstName: v.pipe(v.string('First name is required.'), v.nonEmpty('First name is required.')),
+	lastName: v.pipe(v.string('Last name is required.'), v.nonEmpty('Last name is required.')),
+	phone: v.optional(v.string()),
+	address: v.pipe(v.string('Address is required.'), v.nonEmpty('Address is required.')),
+	city: v.pipe(v.string('City is required.'), v.nonEmpty('City is required.')),
+	state: v.pipe(v.string('State is required.'), v.nonEmpty('State is required.')),
+	zipCode: v.pipe(
+		v.string('ZIP code is required.'),
+		v.nonEmpty('ZIP code is required.'),
+		v.regex(/^\d{5}(-\d{4})?$/, 'ZIP code is invalid.')
+	),
+	country: v.pipe(v.string('Country is required.'), v.nonEmpty('Country is required.')),
+	cardName: v.pipe(
+		v.string('Name on card is required.'),
+		v.nonEmpty('Name on card is required.')
+	),
+	cardNumber: v.pipe(
+		v.string('Card number is required.'),
+		v.nonEmpty('Card number is required.'),
+		v.transform((val) => val.replace(/\s/g, '')),
+		v.regex(/^\d{13,19}$/, 'Card number is invalid.')
+	),
+	expiry: v.pipe(
+		v.string('Expiry date is required.'),
+		v.nonEmpty('Expiry date is required.'),
+		v.regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Expiry date is invalid.')
+	),
+	cvv: v.pipe(
+		v.string('CVV is required.'),
+		v.nonEmpty('CVV is required.'),
+		v.regex(/^\d{3,4}$/, 'CVV is invalid.')
+	),
+	saveInfo: v.pipe(v.unknown(), v.transform((val) => val === true)),
+	newsletter: v.pipe(v.unknown(), v.transform((val) => val === true))
+});
 
 export const createOrder = async (payload: unknown): Promise<OrderCreateResult> => {
-	if (!isRecord(payload)) {
-		return { ok: false, errors: { form: 'Invalid request payload.' } };
-	}
+	// Validate and parse payload with Valibot
+	const result = v.safeParse(OrderPayloadSchema, payload);
 
-	const email = normalizeString(payload.email);
-	const firstName = normalizeString(payload.firstName);
-	const lastName = normalizeString(payload.lastName);
-	const phoneRaw = normalizeString(payload.phone);
-	const address = normalizeString(payload.address);
-	const city = normalizeString(payload.city);
-	const state = normalizeString(payload.state);
-	const zipCode = normalizeString(payload.zipCode);
-	const country = normalizeString(payload.country);
-	const cardName = normalizeString(payload.cardName);
-	const cardNumber = normalizeString(payload.cardNumber).replace(/\s/g, '');
-	const expiry = normalizeString(payload.expiry);
-	const cvv = normalizeString(payload.cvv);
-	const saveInfo = normalizeBoolean(payload.saveInfo);
-	const newsletter = normalizeBoolean(payload.newsletter);
-
-	const errors = validateFields([
-		{ field: 'email', value: email, regex: emailRegex },
-		{ field: 'firstName', value: firstName },
-		{ field: 'lastName', value: lastName },
-		{ field: 'address', value: address },
-		{ field: 'city', value: city },
-		{ field: 'state', value: state },
-		{ field: 'zipCode', value: zipCode, regex: zipRegex, invalidMessage: 'ZIP code is invalid.' },
-		{ field: 'country', value: country },
-		{
-			field: 'cardName',
-			value: cardName,
-			requiredMessage: 'Name on card is required.'
-		},
-		{
-			field: 'cardNumber',
-			value: cardNumber,
-			regex: cardRegex,
-			requiredMessage: 'Card number is required.',
-			invalidMessage: 'Card number is invalid.'
-		},
-		{
-			field: 'expiry',
-			value: expiry,
-			regex: expiryRegex,
-			requiredMessage: 'Expiry date is required.',
-			invalidMessage: 'Expiry date is invalid.'
-		},
-		{ field: 'cvv', value: cvv, regex: cvvRegex }
-	]);
-
-	if (Object.keys(errors).length > 0) {
+	if (!result.success) {
+		const errors: Record<string, string> = {};
+		for (const issue of result.issues) {
+			if (issue.path && issue.path.length > 0) {
+				const key = String(issue.path[0].key);
+				errors[key] = issue.message;
+			}
+		}
 		return { ok: false, errors };
 	}
+
+	const {
+		email,
+		firstName,
+		lastName,
+		phone: phoneRaw,
+		address,
+		city,
+		state,
+		zipCode,
+		country,
+		cardName,
+		cardNumber,
+		expiry,
+		saveInfo,
+		newsletter
+	} = result.output;
 
 	const order: StoredOrder = {
 		id: randomUUID(),

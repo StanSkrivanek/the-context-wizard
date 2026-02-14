@@ -82,17 +82,17 @@
 
 <style>
 	:global(body) {
-		background: #f5f0e8;
+		background: #f8fafc;
 	}
 
 	.confirmation-page {
 		min-height: 100vh;
 		padding: 3rem 1.5rem 4rem;
 		color: #1f2937;
-		background:
-			radial-gradient(1200px 800px at 10% -20%, #fef3c7 0%, transparent 60%),
+		background: #f8fafc;
+			/* radial-gradient(1200px 800px at 10% -20%, #fef3c7 0%, transparent 60%),
 			radial-gradient(900px 600px at 90% 0%, #e0f2fe 0%, transparent 55%),
-			linear-gradient(180deg, #f5f0e8 0%, #f8fafc 60%, #ffffff 100%);
+			linear-gradient(180deg, #f5f0e8 0%, #f8fafc 60%, #ffffff 100%); */
 		/* font-family: 'Iowan Old Style', 'Palatino', 'Times New Roman', serif; */
 	}
 
@@ -107,7 +107,7 @@
 		letter-spacing: 0.18em;
 		font-size: 0.7rem;
 		font-weight: 700;
-		color: #9a3412;
+		color: var(--color-primary);
 		margin-bottom: 0.75rem;
 	}
 
@@ -167,7 +167,7 @@
 	h3 {
 		margin: 0 0 0.5rem;
 		font-size: 1rem;
-		color: #9a3412;
+		color: var(--color-primary);
 		text-transform: uppercase;
 		letter-spacing: 0.08em;
 	}
@@ -199,7 +199,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		transition: all 0.3s;
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		font-family: var(--fnt-main);
 	}
 
 	.btn-primary {

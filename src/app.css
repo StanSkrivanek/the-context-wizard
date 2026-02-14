@@ -3,8 +3,18 @@
 	src: url('/fonts/Gilroy-Regular.ttf') format('truetype');
 	/* font-weight: 400; */
 }
+:root{
+	--color-primary: oklch(66.651% 0.21484 33.199);
+	--color-secondary: oklch(27.808% 0.02963 256.871);
+	--color-accent: oklch(95.142% 0.02512 236.969);
+	--color-background: oklch(98.415% 0.00352 248.585);
+	--color-text: oklch(27.808% 0.02963 256.871);
+
+
+	--fnt-main: regular, sans-serif;
+}
 
 html,
 body {
-	font-family: regular;
+	font-family: var(--fnt-main);
 }

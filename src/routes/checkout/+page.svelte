@@ -20,13 +20,12 @@
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify(data)
 		})
-        console.log('Order submission response:', response)
+		
 		if (!response.ok) {
 			throw new Error('Failed to create order')
 		}
 
 		const order = (await response.json()) as { id: string }
-		console.log('[handleComplete] order:', order)
 
 		// Redirect to confirmation page
 		await goto(`/orders/${order.id}/confirmation`)
@@ -68,5 +67,11 @@
 		text-align: center;
 		margin-bottom: 2rem;
 		font-size: 1.75rem;
+	}
+
+	@media (max-width: 480px) {
+		.checkout-page {
+			padding: 1rem;
+		}
 	}
 </style>

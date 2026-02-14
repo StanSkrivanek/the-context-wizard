@@ -264,6 +264,7 @@
 		margin: 0 0 0.5rem;
 		font-size: 1.25rem;
 		font-weight: 600;
+		color: var(--color-primary, #1e293b);
 	}
 
 	.step-header p {
@@ -338,6 +339,10 @@
 
 	/* Responsive adjustments */
 	@media (max-width: 480px) {
+		.wizard-content {
+			padding: 1.25rem;
+		}
+
 		.step-label {
 			display: none;
 		}
