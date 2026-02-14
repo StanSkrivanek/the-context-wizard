@@ -75,6 +75,38 @@ const normalizeBoolean = (value: unknown): boolean => value === true;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
 	!!value && typeof value === 'object';
 
+type ValidationRule = {
+	field: string;
+	value: string;
+	required?: boolean;
+	regex?: RegExp;
+	requiredMessage?: string;
+	invalidMessage?: string;
+};
+
+const validateFields = (rules: ValidationRule[]): Record<string, string> => {
+	const errors: Record<string, string> = {};
+
+	for (const rule of rules) {
+		const {
+			field,
+			value,
+			required = true,
+			regex,
+			requiredMessage = `${field.charAt(0).toUpperCase() + field.slice(1)} is required.`,
+			invalidMessage = `${field.charAt(0).toUpperCase() + field.slice(1)} is invalid.`
+		} = rule;
+
+		if (required && !value) {
+			errors[field] = requiredMessage;
+		} else if (value && regex && !regex.test(value)) {
+			errors[field] = invalidMessage;
+		}
+	}
+
+	return errors;
+};
+
 export const createOrder = async (payload: unknown): Promise<OrderCreateResult> => {
 	if (!isRecord(payload)) {
 		return { ok: false, errors: { form: 'Invalid request payload.' } };
@@ -96,65 +128,36 @@ export const createOrder = async (payload: unknown): Promise<OrderCreateResult> 
 	const saveInfo = normalizeBoolean(payload.saveInfo);
 	const newsletter = normalizeBoolean(payload.newsletter);
 
-	const errors: Record<string, string> = {};
-
-	if (!email) {
-		errors.email = 'Email is required.';
-	} else if (!emailRegex.test(email)) {
-		errors.email = 'Email is invalid.';
-	}
-
-	if (!firstName) {
-		errors.firstName = 'First name is required.';
-	}
-
-	if (!lastName) {
-		errors.lastName = 'Last name is required.';
-	}
-
-	if (!address) {
-		errors.address = 'Address is required.';
-	}
-
-	if (!city) {
-		errors.city = 'City is required.';
-	}
-
-	if (!state) {
-		errors.state = 'State is required.';
-	}
-
-	if (!zipCode) {
-		errors.zipCode = 'ZIP code is required.';
-	} else if (!zipRegex.test(zipCode)) {
-		errors.zipCode = 'ZIP code is invalid.';
-	}
-
-	if (!country) {
-		errors.country = 'Country is required.';
-	}
-
-	if (!cardName) {
-		errors.cardName = 'Name on card is required.';
-	}
-
-	if (!cardNumber) {
-		errors.cardNumber = 'Card number is required.';
-	} else if (!cardRegex.test(cardNumber)) {
-		errors.cardNumber = 'Card number is invalid.';
-	}
-
-	if (!expiry) {
-		errors.expiry = 'Expiry date is required.';
-	} else if (!expiryRegex.test(expiry)) {
-		errors.expiry = 'Expiry date is invalid.';
-	}
-
-	if (!cvv) {
-		errors.cvv = 'CVV is required.';
-	} else if (!cvvRegex.test(cvv)) {
-		errors.cvv = 'CVV is invalid.';
-	}
+	const errors = validateFields([
+		{ field: 'email', value: email, regex: emailRegex },
+		{ field: 'firstName', value: firstName },
+		{ field: 'lastName', value: lastName },
+		{ field: 'address', value: address },
+		{ field: 'city', value: city },
+		{ field: 'state', value: state },
+		{ field: 'zipCode', value: zipCode, regex: zipRegex, invalidMessage: 'ZIP code is invalid.' },
+		{ field: 'country', value: country },
+		{
+			field: 'cardName',
+			value: cardName,
+			requiredMessage: 'Name on card is required.'
+		},
+		{
+			field: 'cardNumber',
+			value: cardNumber,
+			regex: cardRegex,
+			requiredMessage: 'Card number is required.',
+			invalidMessage: 'Card number is invalid.'
+		},
+		{
+			field: 'expiry',
+			value: expiry,
+			regex: expiryRegex,
+			requiredMessage: 'Expiry date is required.',
+			invalidMessage: 'Expiry date is invalid.'
+		},
+		{ field: 'cvv', value: cvv, regex: cvvRegex }
+	]);
 
 	if (Object.keys(errors).length > 0) {
 		return { ok: false, errors };
