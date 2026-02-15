@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { page } from '$app/stores';
-	
+	import { page } from '$app/state';
+
 	let { children } = $props();
 </script>
 
@@ -9,22 +9,12 @@
 		<div class="nav-container">
 			<a href="/" class="nav-brand">Svelte Wizard</a>
 			<div class="nav-links">
-				<a 
-					href="/checkout" 
-					class:active={$page.url.pathname.startsWith('/checkout')}
-				>
-					Checkout
-				</a>
-				<a 
-					href="/orders" 
-					class:active={$page.url.pathname.startsWith('/orders')}
-				>
-					Orders
-				</a>
+				<a href="/checkout" class:active={page.url.pathname.startsWith('/checkout')}> Checkout </a>
+				<a href="/orders" class:active={page.url.pathname.startsWith('/orders')}> Orders </a>
 			</div>
 		</div>
 	</nav>
-	
+
 	<div class="wizard-content">
 		{@render children()}
 	</div>
