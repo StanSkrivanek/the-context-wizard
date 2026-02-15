@@ -18,7 +18,7 @@ This demo showcases a complete checkout wizard implementation that demonstrates 
 ## Features
 
 - **Modern Svelte 5** - Built with latest runes: `$state`, `$derived`, `$props`, and `$effect`
-- ♿ **Fully Accessible** - WCAG compliant with keyboard navigation and screen reader support
+- **Fully Accessible** - WCAG compliant with keyboard navigation and screen reader support
 - **Type-Safe** - Full TypeScript support with generics for complete type safety
 - **Smart Validation** - Per-step validation with error handling and progress tracking
 - **Customizable** - Flexible styling with CSS variables and full control over step components
@@ -65,7 +65,11 @@ The app will be available at `http://localhost:5173`
 ```
 sv-wizard/
 ├── src/
+│   ├── app.css                    # Global styles
+│   ├── app.d.ts                   # SvelteKit type definitions
+│   ├── app.html                   # HTML template
 │   ├── lib/
+│   │   ├── assets/                # Static assets
 │   │   ├── server/
 │   │   │   └── orders.ts          # Database operations & order management
 │   │   └── wizard/
@@ -74,28 +78,38 @@ sv-wizard/
 │   │       ├── Wizard.svelte      # Main wizard component
 │   │       └── WizardField.svelte # Form field wrapper
 │   └── routes/
-│       ├── +page.svelte           # Landing page
 │       ├── +layout.svelte         # Root layout
-│       ├── checkout/
-│       │   ├── +page.svelte       # Checkout page
-│       │   ├── wizard-config.ts   # Step configuration
-│       │   ├── PersonalInfoStep.svelte
-│       │   ├── ShippingStep.svelte
-│       │   ├── PaymentStep.svelte
-│       │   └── ReviewStep.svelte
-│       ├── orders/
-│       │   ├── +page.svelte       # Orders list
-│       │   ├── +page.server.ts    # Orders list data loading
-│       │   └── [id]/
-│       │       └── confirmation/
-│       │           ├── +page.svelte       # Confirmation page
-│       │           └── +page.server.ts    # Order data loading
+│       ├── +page.svelte           # Landing page
+│       ├── (wizard)/              # Route group for wizard pages
+│       │   ├── +layout.svelte     # Wizard layout
+│       │   ├── checkout/
+│       │   │   ├── +page.svelte   # Checkout page
+│       │   │   ├── wizard-config.ts   # Step configuration
+│       │   │   ├── PersonalInfoStep.svelte
+│       │   │   ├── ShippingStep.svelte
+│       │   │   ├── PaymentStep.svelte
+│       │   │   └── ReviewStep.svelte
+│       │   └── orders/
+│       │       ├── +page.svelte   # Orders list
+│       │       ├── +page.server.ts    # Orders list data loading
+│       │       └── [id]/
+│       │           └── confirmation/
+│       │               ├── +page.svelte   # Confirmation page
+│       │               └── +page.server.ts # Order data loading
 │       └── api/
 │           └── orders/
 │               └── +server.ts     # Order creation API endpoint
+├── static/
+│   ├── robots.txt                 # Search engine directives
+│   └── fonts/                     # Web fonts
 ├── data/
 │   └── orders.db                  # SQLite database (auto-generated)
-└── package.json
+├── eslint.config.js               # ESLint configuration
+├── svelte.config.js               # Svelte configuration
+├── vite.config.ts                 # Vite configuration
+├── tsconfig.json                  # TypeScript configuration
+├── pnpm-workspace.yaml            # pnpm workspace configuration
+└── package.json                   # Project dependencies
 ```
 
 ## Tech Stack
@@ -103,7 +117,7 @@ sv-wizard/
 - **[Svelte 5](https://svelte.dev/)** - Latest version with modern runes
 - **[SvelteKit 2](https://kit.svelte.dev/)** - Full-stack framework
 - **[TypeScript](https://www.typescriptlang.org/)** - Type safety throughout
-- **[@libsql/client](https://github.com/libsql/libsql-client-ts)** - SQLite database client
+- **[@libsql/client](https://github.com/libsql/libsql-client-ts)** - SQLite database client (just for DEMO purposes)
 - **[Valibot](https://valibot.dev/)** - Schema validation library (~1KB)
 - **[Lucide Svelte](https://lucide.dev/)** - Icon components
 - **[ESLint](https://eslint.org/)** + **[Prettier](https://prettier.io/)** - Code quality tools
@@ -157,13 +171,13 @@ Server-side validation uses Valibot for type-safe schema validation:
 
 ```typescript
 const OrderPayloadSchema = v.object({
-  email: v.pipe(v.string(), v.email()),
-  zipCode: v.pipe(v.string(), v.regex(/^\d{5}(-\d{4})?$/)),
-  cardNumber: v.pipe(
-    v.string(),
-    v.transform((val) => val.replace(/\s/g, '')),
-    v.regex(/^\d{13,19}$/)
-  )
+	email: v.pipe(v.string(), v.email()),
+	zipCode: v.pipe(v.string(), v.regex(/^\d{5}(-\d{4})?$/)),
+	cardNumber: v.pipe(
+		v.string(),
+		v.transform((val) => val.replace(/\s/g, '')),
+		v.regex(/^\d{13,19}$/)
+	)
 });
 
 const result = v.safeParse(OrderPayloadSchema, payload);
@@ -220,7 +234,7 @@ pnpm preview
 
 ## Article Series
 
-This demo accompanies the **Svelte 5 - Context API** article series on [The Hackpile Chronicles](https://thehackpile.com), which covers:
+This demo accompanies the **Svelte 5 - Context API** article series on **The Hackpile Chronicles**, which covers:
 
 - Understanding Svelte 5's Context API
 - Building reusable components with context
@@ -230,7 +244,7 @@ This demo accompanies the **Svelte 5 - Context API** article series on [The Hack
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/yourusername/sv-wizard/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/stanskrivanek/sv-wizard/issues).
 
 ## License
 
