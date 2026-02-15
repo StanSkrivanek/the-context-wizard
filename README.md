@@ -244,7 +244,7 @@ This demo accompanies the **Svelte 5 - Context API** article series on **The Hac
 
 ## Contributing
 
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/stanskrivanek/sv-wizard/issues).
+Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/StanSkrivanek/the-context-wizard/issues).
 
 ## License
 
